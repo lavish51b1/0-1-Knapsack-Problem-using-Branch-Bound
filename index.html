@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0/1 Knapsack Problem using Branch &amp; Bound — Interactive Algorithm Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- SECTION 1 — HEADER & NAVIGATION -->
+    <header class="site-header" id="top">
+        <div class="container header-inner">
+            <div class="brand-block">
+                <span class="course-tag">Design and Analysis of Algorithms</span>
+                <h1 class="site-title">0/1 Knapsack Problem using Branch &amp; Bound</h1>
+                <p class="site-subtitle">Interactive Algorithm Visualizer</p>
+            </div>
+            <nav class="main-nav" aria-label="Primary Navigation">
+                <a href="#about" class="nav-link">About</a>
+                <a href="#flow" class="nav-link">Flowchart</a>
+                <a href="#input-section" class="nav-link">Input</a>
+                <a href="#visualization" class="nav-link">Visualization</a>
+                <a href="#results" class="nav-link">Results</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- SECTION 2 — ABOUT THE TOPIC -->
+        <section id="about" class="section-block">
+            <div class="section-header">
+                <h2>About the Problem &amp; Method</h2>
+                <p class="section-lead">
+                    How Best-First Branch &amp; Bound solves the 0/1 Knapsack optimization problem using a state-space tree,
+                    a max-priority queue, and fractional upper bounds.
+                </p>
+            </div>
+
+            <div class="about-grid">
+                <!-- Card 1: 0/1 Knapsack Problem -->
+                <article class="card">
+                    <h3>What is the 0/1 Knapsack Problem?</h3>
+                    <ul class="clean-list">
+                        <li>There are <strong>n</strong> items; each item has a <strong>weight</strong> and a <strong>profit</strong>.</li>
+                        <li>The knapsack has a fixed maximum <strong>capacity</strong>.</li>
+                        <li>Each item must be either <strong>completely selected</strong> or <strong>completely rejected</strong> (items cannot be divided).</li>
+                        <li><strong>Goal:</strong> Maximize total profit without exceeding knapsack capacity.</li>
+                    </ul>
+                    <div class="binary-callout">
+                        <div class="binary-chip"><span class="mono badge-bit">0</span> Item not selected</div>
+                        <div class="binary-chip"><span class="mono badge-bit badge-bit-on">1</span> Item selected</div>
+                    </div>
+                </article>
+
+                <!-- Card 2: Branch & Bound Concepts -->
+                <article class="card">
+                    <h3>Branch &amp; Bound Core Concepts</h3>
+                    <p class="card-intro">
+                        Branch &amp; Bound explores feasible choices as a binary <strong>state-space tree</strong>,
+                        evaluating include/exclude decisions and discarding unpromising subtrees early.
+                    </p>
+                    <div class="concept-stack">
+                        <div class="concept-item">
+                            <span class="concept-title">Branch</span>
+                            <span class="concept-desc">Splits a node into two choices: <strong>Include (1)</strong> or <strong>Exclude (0)</strong> the next item.</span>
+                        </div>
+                        <div class="concept-item">
+                            <span class="concept-title">Bound</span>
+                            <span class="concept-desc">Estimates the maximum possible profit achievable from a node's subtree.</span>
+                        </div>
+                        <div class="concept-item">
+                            <span class="concept-title">Pruning</span>
+                            <span class="concept-desc">Stops exploring a branch when its weight exceeds capacity or its upper bound cannot beat the current best profit.</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card 3: Best-First & Fractional Bound -->
+                <article class="card">
+                    <h3>Algorithm Used: Best-First Branch &amp; Bound</h3>
+                    <p class="card-intro">
+                        Live nodes are stored in a <strong>max-priority queue</strong> ordered by Upper Bound (UB),
+                        so the most promising node is always expanded first.
+                    </p>
+                    <ol class="steps-list">
+                        <li>Sort items internally by <strong>profit/weight ratio</strong> (descending).</li>
+                        <li>Add complete remaining items while capacity permits.</li>
+                        <li>If the next complete item does not fit, add a <strong>fraction</strong> of its profit strictly to compute the theoretical upper bound.</li>
+                        <li><strong>Important:</strong> Fractions are <em>never</em> part of the actual 0/1 solution; they only estimate the bound.</li>
+                    </ol>
+                </article>
+
+                <!-- Card 4: Theoretical Complexity -->
+                <article class="card complexity-card">
+                    <h3>Theoretical Complexity</h3>
+                    <div class="complexity-table-wrap">
+                        <table class="mini-table">
+                            <tbody>
+                                <tr>
+                                    <th>Best Case</th>
+                                    <td>Heavy pruning occurs, so only a small fraction of the state-space tree is explored.</td>
+                                </tr>
+                                <tr>
+                                    <th>Average Case</th>
+                                    <td>Input-dependent; performance depends on weights, profits, capacity, ratio ordering, and bound tightness.</td>
+                                </tr>
+                                <tr>
+                                    <th>Worst-Case Time</th>
+                                    <td>
+                                        <span class="mono complexity-badge">O(2<sup>n</sup>)</span>
+                                        <span class="sub-note">Pruning may be ineffective on adversarial inputs, requiring exploration of a large portion of the binary tree.</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Worst-Case Space</th>
+                                    <td>
+                                        <span class="mono complexity-badge">Exponential — up to O(2<sup>n</sup>)</span>
+                                        <span class="sub-note">Best-First Branch &amp; Bound stores live frontier nodes in a priority queue, so memory can grow exponentially with <em>n</em>.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="complexity-quote">
+                        “Branch &amp; Bound improves practical performance through pruning, but its worst-case complexity remains exponential.”
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECTION 3 — ALGORITHM FLOW DIAGRAM -->
+        <section id="flow" class="section-block">
+            <div class="section-header">
+                <h2>Algorithm Execution Flow</h2>
+                <p class="section-lead">
+                    Step-by-step control flow of Best-First Branch &amp; Bound using a priority queue and upper-bound pruning.
+                </p>
+            </div>
+
+            <div class="card flow-card">
+                <svg class="flow-svg" viewBox="0 0 980 430" role="img" aria-label="Best-First Branch and Bound Algorithm Flow Diagram">
+                    <defs>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                        </marker>
+                        <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                        </marker>
+                        <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                        </marker>
+                        <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                        </marker>
+                    </defs>
+
+                    <!-- Row 1: Initialization Pipeline -->
+                    <rect x="20" y="28" width="90" height="44" rx="22" class="flow-node flow-terminal" />
+                    <text x="65" y="55" class="flow-text">Start</text>
+
+                    <line x1="110" y1="50" x2="146" y2="50" class="flow-line" marker-end="url(#arrow)" />
+
+                    <rect x="148" y="24" width="166" height="52" rx="8" class="flow-node" />
+                    <text x="231" y="47" class="flow-text">Read Items</text>
+                    <text x="231" y="64" class="flow-sub">&amp; Capacity</text>
+
+                    <line x1="314" y1="50" x2="350" y2="50" class="flow-line" marker-end="url(#arrow)" />
+
+                    <rect x="352" y="24" width="188" height="52" rx="8" class="flow-node" />
+                    <text x="446" y="47" class="flow-text">Sort by P/W Ratio</text>
+                    <text x="446" y="64" class="flow-sub">(for bounding)</text>
+
+                    <line x1="540" y1="50" x2="576" y2="50" class="flow-line" marker-end="url(#arrow)" />
+
+                    <rect x="578" y="24" width="168" height="52" rx="8" class="flow-node" />
+                    <text x="662" y="47" class="flow-text">Create Root Node</text>
+                    <text x="662" y="64" class="flow-sub">&amp; Calc Upper Bound</text>
+
+                    <line x1="746" y1="50" x2="782" y2="50" class="flow-line" marker-end="url(#arrow)" />
+
+                    <rect x="784" y="24" width="176" height="52" rx="8" class="flow-node flow-accent" />
+                    <text x="872" y="47" class="flow-text">Insert into</text>
+                    <text x="872" y="64" class="flow-sub">Priority Queue</text>
+
+                    <!-- Down from Insert into PQ to Select Highest Bound -->
+                    <path d="M 872 76 L 872 118 L 716 118 L 716 144" class="flow-line flow-line-cyan" marker-end="url(#arrow-cyan)" />
+
+                    <!-- Select Node with Highest Bound -->
+                    <rect x="580" y="146" width="272" height="52" rx="8" class="flow-node flow-accent" />
+                    <text x="716" y="169" class="flow-text">Select Node with Highest Bound</text>
+                    <text x="716" y="186" class="flow-sub">Pop from Max-Priority Queue</text>
+
+                    <!-- Arrow to Branch -->
+                    <line x1="580" y1="172" x2="516" y2="172" class="flow-line flow-line-cyan" marker-end="url(#arrow-cyan)" />
+
+                    <!-- Branch Box -->
+                    <rect x="376" y="148" width="138" height="48" rx="8" class="flow-node" />
+                    <text x="445" y="177" class="flow-text">Branch</text>
+
+                    <!-- Branch Left (Include) & Right (Exclude) -->
+                    <path d="M 412 196 L 412 222 L 320 222 L 320 244" class="flow-line" marker-end="url(#arrow)" />
+                    <path d="M 478 196 L 478 222 L 570 222 L 570 244" class="flow-line" marker-end="url(#arrow)" />
+
+                    <rect x="242" y="246" width="156" height="48" rx="8" class="flow-node" />
+                    <text x="320" y="268" class="flow-text">Include Item</text>
+                    <text x="320" y="284" class="flow-sub">Calculate Bound</text>
+
+                    <rect x="492" y="246" width="156" height="48" rx="8" class="flow-node" />
+                    <text x="570" y="268" class="flow-text">Exclude Item</text>
+                    <text x="570" y="284" class="flow-sub">Calculate Bound</text>
+
+                    <!-- Merge to Promising? -->
+                    <path d="M 320 294 L 320 318 L 420 318 L 420 336" class="flow-line" marker-end="url(#arrow)" />
+                    <path d="M 570 294 L 570 318 L 470 318 L 470 336" class="flow-line" marker-end="url(#arrow)" />
+
+                    <!-- Promising? Decision -->
+                    <polygon points="445,338 545,374 445,410 345,374" class="flow-diamond" />
+                    <text x="445" y="379" class="flow-text">Promising?</text>
+
+                    <!-- Yes -> Queue -> Repeat -->
+                    <line x1="545" y1="374" x2="640" y2="374" class="flow-line flow-line-emerald" marker-end="url(#arrow-emerald)" />
+                    <text x="590" y="365" class="flow-edge-lbl lbl-yes">Yes</text>
+
+                    <rect x="642" y="348" width="166" height="52" rx="8" class="flow-node flow-emerald" />
+                    <text x="725" y="371" class="flow-text">Add to Queue</text>
+                    <text x="725" y="388" class="flow-sub">Update Best if Better</text>
+
+                    <!-- Repeat loop back up to Select Node -->
+                    <path d="M 808 374 L 916 374 L 916 172 L 854 172" class="flow-line flow-line-emerald" marker-end="url(#arrow-emerald)" />
+                    <text x="916" y="274" class="flow-edge-lbl lbl-repeat" transform="rotate(-90 916 274)">Repeat While PQ Non-Empty</text>
+
+                    <!-- No -> Prune -->
+                    <line x1="345" y1="374" x2="250" y2="374" class="flow-line flow-line-rose" marker-end="url(#arrow-rose)" />
+                    <text x="298" y="365" class="flow-edge-lbl lbl-no">No</text>
+
+                    <rect x="96" y="348" width="152" height="52" rx="8" class="flow-node flow-rose" />
+                    <text x="172" y="371" class="flow-text">Prune Node</text>
+                    <text x="172" y="388" class="flow-sub">Stop Branch</text>
+
+                    <!-- PQ Empty -> Best Solution -->
+                    <path d="M 716 146 L 716 118 L 116 118 L 116 144" class="flow-line" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+                    <text x="235" y="111" class="flow-sub">When PQ becomes empty</text>
+
+                    <rect x="24" y="146" width="184" height="52" rx="26" class="flow-node flow-optimal" />
+                    <text x="116" y="169" class="flow-text">Best Solution</text>
+                    <text x="116" y="186" class="flow-sub">Optimal 0/1 Items</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- SECTION 4 — USER INPUT -->
+        <section id="input-section" class="section-block">
+            <div class="section-header">
+                <h2>Problem Input Configuration</h2>
+                <p class="section-lead">
+                    Enter knapsack capacity and item weights/profits, or load the verified sample dataset.
+                </p>
+            </div>
+
+            <div class="card input-card">
+                <div class="input-top-controls">
+                    <div class="field-group">
+                        <label for="item-count-input">Number of Items</label>
+                        <input type="number" id="item-count-input" min="1" max="12" value="4">
+                    </div>
+                    <div class="field-group">
+                        <label for="capacity-input">Knapsack Capacity</label>
+                        <input type="number" id="capacity-input" min="0.01" step="any" value="16" placeholder="e.g. 16">
+                    </div>
+                    <div class="input-action-group">
+                        <button type="button" id="btn-add-item" class="btn btn-secondary">+ Add Item</button>
+                        <button type="button" id="btn-load-sample" class="btn btn-secondary">Load Sample</button>
+                        <button type="button" id="btn-clear" class="btn btn-ghost">Clear</button>
+                        <button type="button" id="btn-start" class="btn btn-primary">Start Visualization</button>
+                    </div>
+                </div>
+
+                <p class="input-limit-note">
+                    Note: Interactive tree visualization supports up to <strong>12 items</strong> so nodes remain readable without overlap (this is a display limit, not a limitation of the mathematical 0/1 Knapsack model).
+                </p>
+
+                <div id="validation-message" class="validation-banner hidden" role="alert"></div>
+
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Weight</th>
+                                <th>Profit</th>
+                                <th>Profit / Weight Ratio</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5 — VISUALIZATION -->
+        <section id="visualization" class="section-block">
+            <div class="section-header viz-section-header">
+                <div>
+                    <h2>Branch &amp; Bound Tree Visualization</h2>
+                    <p class="section-lead">
+                        Trace each node selection, fractional upper bound calculation, queue update, and pruning decision.
+                    </p>
+                </div>
+                <div class="step-badge-wrap">
+                    <span id="step-counter" class="step-counter mono">Step 1 / 1</span>
+                </div>
+            </div>
+
+            <!-- Order Notice -->
+            <div id="order-notice" class="order-notice hidden"></div>
+
+            <!-- Controls & Speed Bar -->
+            <div class="card controls-bar">
+                <div class="playback-group">
+                    <button type="button" id="btn-prev" class="btn btn-secondary">Previous</button>
+                    <button type="button" id="btn-next" class="btn btn-primary">Next Step</button>
+                    <button type="button" id="btn-play" class="btn btn-secondary">Auto Play</button>
+                    <button type="button" id="btn-pause" class="btn btn-secondary" disabled>Pause</button>
+                    <button type="button" id="btn-reset" class="btn btn-ghost">Reset</button>
+                </div>
+
+                <div class="utility-group">
+                    <label class="speed-control">
+                        <span>Speed</span>
+                        <select id="speed-select" aria-label="Animation speed">
+                            <option value="0.5">0.5×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="1.5">1.5×</option>
+                            <option value="2">2×</option>
+                        </select>
+                    </label>
+
+                    <div class="zoom-group" role="group" aria-label="Tree zoom controls">
+                        <button type="button" id="btn-zoom-out" class="btn btn-sm btn-secondary" title="Zoom Out">−</button>
+                        <span id="zoom-label" class="zoom-label mono">100%</span>
+                        <button type="button" id="btn-zoom-in" class="btn btn-sm btn-secondary" title="Zoom In">+</button>
+                        <button type="button" id="btn-fit-tree" class="btn btn-sm btn-secondary">Fit Tree</button>
+                        <button type="button" id="btn-reset-zoom" class="btn btn-sm btn-ghost">Reset Zoom</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+                <div id="step-progress-bar" class="progress-fill"></div>
+            </div>
+
+            <!-- What is happening now? -->
+            <div class="narrative-card">
+                <div class="narrative-tag">What is happening now?</div>
+                <div class="narrative-body">
+                    <h3 id="step-narrative-title">Initializing...</h3>
+                    <p id="step-narrative">Click Start Visualization or step through the execution.</p>
+                </div>
+            </div>
+
+            <!-- Live Runtime Statistics -->
+            <div class="stats-strip" aria-label="Live runtime statistics">
+                <div class="stat-pill">
+                    <span class="stat-lbl">Nodes Generated</span>
+                    <span id="stat-generated" class="stat-val mono">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-lbl">Nodes Expanded</span>
+                    <span id="stat-expanded" class="stat-val mono">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-lbl">Nodes Pruned</span>
+                    <span id="stat-pruned" class="stat-val mono rose-text">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-lbl">Current Best Profit</span>
+                    <span id="stat-best" class="stat-val mono emerald-text">0</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-lbl">Queue Size</span>
+                    <span id="stat-queue" class="stat-val mono cyan-text">0</span>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend-bar" aria-label="Node state legend">
+                <span class="legend-item"><span class="legend-dot dot-current"></span> ▶ Current Node</span>
+                <span class="legend-item"><span class="legend-dot dot-queued"></span> ◷ Queued</span>
+                <span class="legend-item"><span class="legend-dot dot-expanded"></span> ✓ Expanded</span>
+                <span class="legend-item"><span class="legend-dot dot-pruned"></span> ✕ Pruned</span>
+                <span class="legend-item"><span class="legend-dot dot-best"></span> ★ Best Solution</span>
+                <span class="legend-item"><span class="legend-dot dot-optimal"></span> ★ Optimal Final</span>
+            </div>
+
+            <!-- Main Visualization Workspace: Tree + Inspector Sidebar -->
+            <div class="viz-workspace">
+                <!-- Left: State-Space Tree -->
+                <div class="card tree-panel">
+                    <div class="panel-header">
+                        <h3>State-Space Tree</h3>
+                        <span class="panel-hint">Left branch = Include (1) · Right branch = Exclude (0)</span>
+                    </div>
+                    <div id="tree-viewport" class="tree-viewport">
+                        <div id="tree-sizer" class="tree-sizer">
+                            <div id="tree-stage" class="tree-stage"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Inspection, Priority Queue, Pseudocode -->
+                <aside class="viz-sidebar">
+                    <div class="card side-panel">
+                        <div class="panel-header">
+                            <h3>Current Step Inspection</h3>
+                        </div>
+                        <div id="inspection-panel"></div>
+                    </div>
+
+                    <div class="card side-panel">
+                        <div class="panel-header">
+                            <h3>Priority Queue (Max-UB)</h3>
+                            <span class="panel-hint">Highest bound next</span>
+                        </div>
+                        <div id="queue-list" class="queue-list"></div>
+                    </div>
+
+                    <div class="card side-panel">
+                        <div class="panel-header pseudo-header">
+                            <h3>Best-First Pseudocode</h3>
+                            <button type="button" id="btn-toggle-pseudo" class="btn btn-sm btn-secondary" aria-expanded="false">
+                                View Algorithm
+                            </button>
+                        </div>
+                        <div id="pseudo-body" class="pseudo-body hidden">
+                            <pre id="pseudo-code" class="pseudo-code"><code><span class="pseudo-line" data-line="init">1. Sort items by P/W; create Root, compute UB, push to PQ</span>
+<span class="pseudo-line" data-line="pop">2. While PQ non-empty: u ← PQ.popMaxBound()</span>
+<span class="pseudo-line" data-line="prune_pop">3. If u.UB ≤ bestProfit: prune u and continue</span>
+<span class="pseudo-line" data-line="include">4. Generate Include child (weight + w[i], profit + p[i])</span>
+<span class="pseudo-line" data-line="prune_weight">5.   If weight &gt; capacity: prune (Weight &gt; Capacity)</span>
+<span class="pseudo-line" data-line="update_best">6.   Else update bestProfit if profit &gt; bestProfit; queue if UB &gt; best</span>
+<span class="pseudo-line" data-line="exclude">7. Generate Exclude child; queue if UB &gt; bestProfit</span>
+<span class="pseudo-line" data-line="prune_bound">8.   Else prune child (Bound ≤ Current Best Profit)</span>
+<span class="pseudo-line" data-line="done">9. Return bestProfit &amp; optimal selected items</span></code></pre>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SECTION 6 — FINAL RESULT -->
+        <section id="results" class="section-block">
+            <div class="section-header">
+                <h2>Final Optimal Result &amp; Analysis</h2>
+                <p class="section-lead">
+                    Complete optimal knapsack solution, final decision path, runtime counts, and theoretical complexity.
+                </p>
+            </div>
+
+            <div id="results-pending" class="card pending-card">
+                <p>
+                    Step through the Branch &amp; Bound visualization to the final step (or press <strong>Auto Play</strong>)
+                    to view the complete optimal solution summary, decision path, and complexity comparison.
+                </p>
+            </div>
+
+            <div id="results-content" class="hidden">
+                <div class="result-summary-grid">
+                    <div class="card result-kpi kpi-optimal">
+                        <span class="kpi-label">Maximum Profit</span>
+                        <span id="res-max-profit" class="kpi-value mono">0</span>
+                    </div>
+                    <div class="card result-kpi">
+                        <span class="kpi-label">Total Weight / Capacity</span>
+                        <span id="res-weight" class="kpi-value mono">0 / 0</span>
+                    </div>
+                    <div class="card result-kpi">
+                        <span class="kpi-label">Selected Items (Original IDs)</span>
+                        <span id="res-selected-items" class="kpi-value kpi-items">—</span>
+                    </div>
+                </div>
+
+                <div class="card path-card">
+                    <h3>Final Decision Path</h3>
+                    <div id="res-path" class="path-flow"></div>
+                </div>
+
+                <div class="results-two-col">
+                    <!-- Selected Items Table -->
+                    <div class="card">
+                        <h3>Item Selection Breakdown</h3>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Weight</th>
+                                        <th>Profit</th>
+                                        <th>P/W Ratio</th>
+                                        <th>Selected</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="res-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Observed Statistics vs Theoretical Complexity -->
+                    <div class="card">
+                        <h3>Runtime Statistics &amp; Complexity Analysis</h3>
+                        <div class="runtime-grid">
+                            <div class="runtime-stat">
+                                <span class="rt-lbl">Nodes Generated</span>
+                                <span id="res-generated" class="rt-val mono">0</span>
+                            </div>
+                            <div class="runtime-stat">
+                                <span class="rt-lbl">Nodes Expanded</span>
+                                <span id="res-expanded" class="rt-val mono">0</span>
+                            </div>
+                            <div class="runtime-stat">
+                                <span class="rt-lbl">Nodes Pruned</span>
+                                <span id="res-pruned" class="rt-val mono rose-text">0</span>
+                            </div>
+                        </div>
+
+                        <p class="actual-explored-note">
+                            Actual nodes explored (expanded) for this input:
+                            <strong id="res-actual-explored" class="mono">0</strong>
+                            <span class="muted-text">(observed runtime count, distinct from asymptotic Big-O complexity)</span>
+                        </p>
+
+                        <div class="final-complexity-box">
+                            <h4>Complexity Analysis</h4>
+                            <ul class="clean-list compact-list">
+                                <li><strong>Worst-case Time Complexity:</strong> <span class="mono">O(2<sup>n</sup>)</span></li>
+                                <li><strong>Best Case:</strong> Strong pruning; substantially fewer nodes are explored.</li>
+                                <li><strong>Average Case:</strong> Input-dependent (depends on weights, profits, capacity, ordering, and upper-bound tightness).</li>
+                                <li><strong>Worst-case Space Complexity:</strong> Exponential for Best-First Branch &amp; Bound because many live nodes may be stored in the priority queue.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>0/1 Knapsack Problem · Best-First Branch &amp; Bound Visualizer</span>
+            <span class="muted-text">Design and Analysis of Algorithms</span>
+        </div>
+    </footer>
+
+    <script src="js/algorithm.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
